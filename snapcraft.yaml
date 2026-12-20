@@ -61,7 +61,7 @@ parts:
   appstream:
     source: https://github.com/ximion/appstream.git
     source-type: git
-    source-tag: 'v1.2.0'
+    source-tag: 'v1.2.4'
     plugin: meson
     build-environment:
       - DESTDIR: $CRAFT_PART_INSTALL
