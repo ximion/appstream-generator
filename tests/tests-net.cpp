@@ -38,6 +38,8 @@ public:
     explicit MockHttpServer(std::vector<std::optional<std::string>> responses)
         : m_responses(std::move(responses))
     {
+        bypassProxyForLoopback();
+
         m_listenFd = ::socket(AF_INET, SOCK_STREAM, 0);
         REQUIRE(m_listenFd >= 0);
 
@@ -105,6 +107,25 @@ public:
     }
 
 private:
+    /**
+     * Build environments (like Launchpad) may route all HTTP traffic through a proxy,
+     * which can not reach our server on loopback and will refuse the request.
+     * So we tell curl to always talk to 127.0.0.1 directly.
+     */
+    static void bypassProxyForLoopback()
+    {
+        static const bool done = [] {
+            // curl reads the lowercase variable first, but falls back to the uppercase one
+            for (const char *var : {"no_proxy", "NO_PROXY"}) {
+                const char *current = std::getenv(var);
+                std::string value = (current && *current) ? std::format("{},127.0.0.1", current) : "127.0.0.1";
+                ::setenv(var, value.c_str(), 1);
+            }
+            return true;
+        }();
+        (void)done;
+    }
+
     void serve()
     {
         while (true) {
