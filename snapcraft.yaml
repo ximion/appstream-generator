@@ -109,6 +109,8 @@ parts:
       craftctl set version=$(git describe --always | sed -e 's/v//;s/-/+git/;y/-/./')
     build-environment:
       - NINJAFLAGS: -v
+      # the build environment may not have network access
+      - ASGEN_TESTS_NO_NET: 'yes'
       - PATH: >
           $CRAFT_STAGE/usr/bin:$CRAFT_STAGE/usr/sbin:${PATH}
       - PKG_CONFIG_PATH: >
