@@ -1,3 +1,20 @@
+Version 1.0.1
+~~~~~~~~~~~~~
+Released: 2026-12-20
+
+Features:
+ * Add option to disable manpage creation
+ * Set a uniform user agent for downloads on newer AppStream versions
+
+Bugfixes:
+ * Fix build with libfyaml 0.9.6
+ * Ensure all displayed times are in UTC
+ * downloader: Handle many parallel, slow downloads better and do not timeout in curl
+ * tests: Use /etc/hosts for archive-escape tests (fixed FreeBSD)
+
+Contributors:
+ Matthias Klumpp
+
 Version 1.0.0
 ~~~~~~~~~~~~~
 Released: 2026-08-28
