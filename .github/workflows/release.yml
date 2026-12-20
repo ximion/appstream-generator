@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Extract release notes from NEWS
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+
+          # The block for this version starts with "Version X.Y.Z" and ends
+          # before the next "Version " line. Skip the underline and date.
+          awk -v ver="$VERSION" '
+            /^Version / {
+              if (found) exit
+              if ($2 == ver) { found=1; next }
+            }
+            found && /^~+$/ { next }
+            found && /^Released: / { next }
+            found { print }
+          ' NEWS > release_notes.md
+
+          if [ ! -s release_notes.md ]; then
+            echo "::warning::No release notes found for version $VERSION in NEWS"
+            echo "Release $VERSION" > release_notes.md
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "Version ${GITHUB_REF_NAME#v}" \
+            --notes-file release_notes.md
